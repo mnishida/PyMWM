@@ -1,17 +1,21 @@
 import unittest
 
+import riip
+
 from pymwm.waveguide import Database
 
 
 class Load(unittest.TestCase):
     def setUp(self):
+        Air = riip.Material({"RI": 1.0})
+        Au = riip.Material({"book": "Au", "page": "Stewart-DLF"})
         key = dict(
             (
                 ("shape", "cylinder"),
                 ("size", 0.5),
                 ("size2", 0.0),
-                ("core", {"RI", 1.0}),
-                ("clad", {"book": "Au", "page": "Stewart-DLF"}),
+                ("core", Air.label),
+                ("clad", Au.label),
                 ("wl_max", 1.0),
                 ("wl_min", 0.4),
                 ("wl_imag", 5.0),

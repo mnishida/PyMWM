@@ -1,10 +1,7 @@
 import cmath
 
-import numpy as np
 import numpy.testing as npt
-import pandas as pd
 import scipy.special
-from numpy.testing._private.utils import assert_equal
 
 from pymwm.cutoff import Cutoff
 
@@ -31,7 +28,7 @@ def test_cutoffs_TE_r1_0():
         for m in range(1, 4):
             s = co.samples.query(f"pol=='E' and n=={n} and m=={m} and irr==0").iloc[0]
             print(s["val"], bessels[m - 1])
-            assert s["val"] == bessels[m - 1]
+            npt.assert_allclose(s["val"], bessels[m - 1], rtol=1e-14)
 
 
 def test_cutoffs_TM_r1_0():
@@ -42,13 +39,13 @@ def test_cutoffs_TM_r1_0():
     for m in range(2, 5):
         s = co.samples.query(f"pol=='M' and n==0 and m=={m} and irr==0").iloc[0]
         print(s["val"], bessels[m - 2])
-        assert s["val"] == bessels[m - 2]
+        npt.assert_allclose(s["val"], bessels[m - 2], rtol=1e-14)
     for n in range(1, 3):
         bessels = scipy.special.jn_zeros(n, 4)
         for m in range(1, 5):
             s = co.samples.query(f"pol=='M' and n=={n} and m=={m} and irr==0").iloc[0]
             print(s["val"], bessels[m - 1])
-            assert s["val"] == bessels[m - 1]
+            npt.assert_allclose(s["val"], bessels[m - 1], rtol=1e-14)
 
 
 def test_cutoffs_TE():
@@ -63,8 +60,8 @@ def test_cutoffs_TE():
     k0 = 0.3
     eps = 1
     kc = co(("E", 1, 2), r_ratio) / c
-    beta = (1 + 1j) * cmath.sqrt(-0.5j * (eps * k0 ** 2 - kc ** 2))
-    val = beta ** 2
+    beta = (1 + 1j) * cmath.sqrt(-0.5j * (eps * k0**2 - kc**2))
+    val = beta**2
     print(val)
     npt.assert_allclose(val, -98.35032331623853 + 0j, rtol=1e-6)
 

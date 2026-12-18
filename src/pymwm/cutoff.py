@@ -31,7 +31,7 @@ class Cutoff:
             samples = pd.read_hdf(self.filename)
             if self.num_n > samples["n"].max() + 1 or self.num_m >= samples["m"].max():
                 self.samples = self.cutoffs()
-                self.samples.to_hdf(self.filename, "cutoff")
+                self.samples.to_hdf(self.filename, key="cutoff")
             else:
                 self.samples = samples[
                     (samples["n"] < num_n)
@@ -46,7 +46,7 @@ class Cutoff:
                 os.mkdir(self.dirname)
             print("File Not Found.")
             self.samples = self.cutoffs()
-            self.samples.to_hdf(self.filename, "cutoff")
+            self.samples.to_hdf(self.filename, key="cutoff")
 
     def __call__(self, alpha: tuple, r_ratio: float) -> float:
         """Return the cutoff value of u
@@ -80,8 +80,8 @@ class Cutoff:
         def f_fp_fpp_fppp(func, z):
             f = func(n, z)
             fp = -func(n + 1, z) + n / z * f
-            fpp = -fp / z - (1 - n ** 2 / z ** 2) * f
-            fppp = -fpp / z - fp + (n ** 2 + 1) * fp / z ** 2 - 2 * n ** 2 / z ** 3 * f
+            fpp = -fp / z - (1 - n**2 / z**2) * f
+            fppp = -fpp / z - fp + (n**2 + 1) * fp / z**2 - 2 * n**2 / z**3 * f
             return f, fp, fpp, fppp
 
         jx, jpx, jppx, jpppx = f_fp_fpp_fppp(sp.jv, x)
@@ -92,10 +92,10 @@ class Cutoff:
             f = jpx * ypu - ypx * jpu
             fp = r_ratio * jppx * ypu + jpx * yppu - r_ratio * yppx * jpu - ypx * jppu
             fpp = (
-                r_ratio ** 2 * jpppx * ypu
+                r_ratio**2 * jpppx * ypu
                 + 2 * r_ratio * jppx * yppu
                 + jpx * ypppu
-                - r_ratio ** 2 * ypppx * jpu
+                - r_ratio**2 * ypppx * jpu
                 - 2 * r_ratio * yppx * jppu
                 - ypx * jpppu
             )
@@ -103,10 +103,10 @@ class Cutoff:
             f = jx * yu - yx * ju
             fp = r_ratio * jpx * yu + jx * ypu - r_ratio * ypx * ju - yx * jpu
             fpp = (
-                r_ratio ** 2 * jppx * yu
+                r_ratio**2 * jppx * yu
                 + 2 * r_ratio * jpx * ypu
                 + jx * yppu
-                - r_ratio ** 2 * yppx * ju
+                - r_ratio**2 * yppx * ju
                 - 2 * r_ratio * ypx * jpu
                 - yx * jppu
             )
@@ -150,7 +150,7 @@ class Cutoff:
         for m in range(1, num_m + 1):
             args.append((("E", 0, m), kinis[m - 1]))
         for n in range(1, self.num_n):
-            for (pol, m_end) in [("M", num_m + 2), ("E", num_m + 1)]:
+            for pol, m_end in [("M", num_m + 2), ("E", num_m + 1)]:
                 if pol == "E":
                     kinis = sp.jnp_zeros(n, m_end - 1)
                 else:
@@ -221,7 +221,7 @@ class Cutoff:
         for m in range(1, num_m + 1):
             args.append((("E", 0, m), kinis[m - 1]))
         for n in range(1, self.num_n):
-            for (pol, m_end) in [("M", num_m + 2), ("E", num_m + 1)]:
+            for pol, m_end in [("M", num_m + 2), ("E", num_m + 1)]:
                 if pol == "E":
                     kinis = sp.jnp_zeros(n, m_end - 1)
                 else:

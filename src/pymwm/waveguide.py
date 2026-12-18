@@ -447,9 +447,7 @@ class Waveguide(metaclass=abc.ABCMeta):
             hs_pec = []
             for wr in ws:
                 w = wr + 1j * wi
-                hs_pec.append(
-                    (self.beta_pec(w, alpha).real - self.clad(w) * w**2).real
-                )
+                hs_pec.append((self.beta_pec(w, alpha).real - self.clad(w) * w**2).real)
         else:
             raise ValueError("comp must be 'real', 'imag' or 'gamma2'.")
         plt.plot(wls, hs_pec, "--", label="PEC", **kwargs)
@@ -769,7 +767,7 @@ class Database:
         return df
 
     def save_catalog(self, catalog: DataFrame) -> None:
-        catalog.to_hdf(self.fn_catalog, "catalog", complevel=9, complib="blosc")
+        catalog.to_hdf(self.fn_catalog, key="catalog", complevel=9, complib="blosc")
 
     def get_sn(self) -> int:
         if not os.path.exists(self.fn_catalog):
@@ -869,7 +867,7 @@ class Database:
         with pd.HDFStore(self.filename, complevel=9, complib="blosc") as store:
             for key, df in dfs.items():
                 store[key] = df
-        catalog.to_hdf(self.fn_catalog, "catalog", complevel=9, complib="blosc")
+        catalog.to_hdf(self.fn_catalog, key="catalog", complevel=9, complib="blosc")
 
     @classmethod
     def import_data(cls, catalog_file: str, data_file: str):
@@ -890,7 +888,7 @@ class Database:
                 data_file, os.path.join(cls.dirname, "data", f"{sn_new:06}.h5")
             )
         cls.set_columns_dtype(catalog, cls.catalog_columns)
-        catalog.to_hdf(cls.fn_catalog, "catalog", complevel=9, complib="blosc")
+        catalog.to_hdf(cls.fn_catalog, key="catalog", complevel=9, complib="blosc")
 
     def delete(self, sns: list):
         catalog = self.load_catalog()
